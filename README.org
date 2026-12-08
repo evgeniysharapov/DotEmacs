@@ -88,6 +88,9 @@ describe it at length. Just some of the highlights.
    * =C-z a r= sends the active region.
    * =C-z a f= sends the current file; =C-z a F= prompts for a file to send.
    * =C-z a c= opens a dedicated buffer to compose a prompt.
+   * =C-z a l= lists the files the agent edited in this session, in any directory, and shows
+     the diffs of the one you pick. =RET= in the diff goes to the source. Files changed by
+     shell commands are not listed; use =C-z g= (Magit) for those.
    * =C-y= in the shell or compose buffer pastes a clipboard image. On WSL this uses =powershell.exe=.
    * =org-agenda= moved from =C-z a= to =C-z A=.
    * Supported CLI/ACP backends used: =claude-agent-acp= (Claude Code), =agy= (Antigravity),

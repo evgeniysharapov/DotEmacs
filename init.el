@@ -2308,7 +2308,8 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
               ("r" . agent-shell-send-region)
               ("f" . agent-shell-send-current-file)
               ("F" . agent-shell-send-file)
-              ("c" . agent-shell-prompt-compose))
+              ("c" . agent-shell-prompt-compose)
+              ("l" . ffe-agent-shell-list-changes))
   :config
   ;; restore the whole conversation
   (setopt agent-shell-session-restore-verbosity 'full)
@@ -2334,6 +2335,39 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
     (add-to-list 'agent-shell-clipboard-image-handlers
                  '((:command . "powershell.exe")
                    (:save . ffe-agent-shell-save-wsl-clipboard))))
+  ;; List files edited by the agent.  agent-shell drops the diffs when a turn
+  ;; ends, so record them as they arrive.  Files changed by shell commands
+  ;; carry no diff and are not listed.
+  (defvar-local ffe-agent-shell-edits nil
+    "Alist of (TOOL-CALL-ID . DIFFS) for completed edits, newest first.")
+  (defun ffe-agent-shell-record-edit (event)
+    "Record the diffs of a completed tool call from EVENT."
+    (let* ((data (map-elt event :data))
+           (tool-call (map-elt data :tool-call))
+           (diffs (map-elt tool-call :diffs)))
+      (when (and diffs (equal (map-elt tool-call :status) "completed"))
+        (setf (alist-get (map-elt data :tool-call-id) ffe-agent-shell-edits nil nil #'equal)
+              diffs))))
+  (defun ffe-agent-shell-track-edits ()
+    "Record the edits made in the current agent shell."
+    (agent-shell-subscribe-to :shell-buffer (current-buffer)
+                              :event 'tool-call-update
+                              :on-event #'ffe-agent-shell-record-edit))
+  (add-hook 'agent-shell-mode-hook #'ffe-agent-shell-track-edits)
+  (defun ffe-agent-shell-list-changes ()
+    "Pick a file edited in this agent session and show its diffs.
+Outside a project with a shell, use the most recent shell."
+    (interactive)
+    (let* ((shell (or (agent-shell--shell-buffer :no-create t :no-error t)
+                      (car (agent-shell-buffers))
+                      (user-error "No agent shell")))
+           (edits (or (buffer-local-value 'ffe-agent-shell-edits shell)
+                      (user-error "No edits recorded in %s" (buffer-name shell))))
+           (files (reverse (seq-group-by (lambda (diff) (map-elt diff :file))
+                                         (seq-mapcat #'cdr (reverse edits)))))
+           (file (completing-read "Changed file: " files nil t)))
+      (agent-shell-diff :diffs (cdr (assoc file files))
+                        :title (abbreviate-file-name file))))
   
   
   ;; Setup for Anthropic Claude Bedrock
