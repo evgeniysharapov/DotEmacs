@@ -2316,6 +2316,13 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
   (setopt agent-shell-session-strategy 'prompt)
   ;; Wrap at the window width, not at `fill-column'
   (add-hook 'agent-shell-mode-hook (lambda () (visual-fill-column-mode -1)))
+  ;; Show the working directory in ibuffer
+  (defun ffe-agent-shell-set-list-directory ()
+    (setq-local list-buffers-directory default-directory))
+  (dolist (hook '(agent-shell-mode-hook
+                  agent-shell-viewport-edit-mode-hook
+                  agent-shell-viewport-view-mode-hook))
+    (add-hook hook #'ffe-agent-shell-set-list-directory))
   ;; Paste images from the Windows clipboard with `C-y'
   (when *is-wsl*
     (defun ffe-agent-shell-save-wsl-clipboard (file-path)
