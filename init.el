@@ -2313,6 +2313,25 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
   ;; restore the whole conversation
   (setopt agent-shell-session-restore-verbosity 'full)
   (setopt agent-shell-session-strategy 'prompt)
+  ;; Paste images from the Windows clipboard with `C-y'
+  (when *is-wsl*
+    (defun ffe-agent-shell-save-wsl-clipboard (file-path)
+      "Save the Windows clipboard image to FILE-PATH."
+      ;; Check the type first: PowerShell takes about 0.6s to start,
+      ;; and this runs on every `C-y'.
+      (unless (seq-some (lambda (type) (string-prefix-p "image/" (symbol-name type)))
+                        (gui-get-selection 'CLIPBOARD 'TARGETS))
+        (error "No image in clipboard"))
+      (let ((win-dir (car (process-lines "wslpath" "-w" (file-name-directory file-path)))))
+        (unless (zerop (call-process
+                        "powershell.exe" nil nil nil "-NoProfile" "-STA" "-Command"
+                        (format "(Get-Clipboard -Format Image).Save('%s\\%s', [System.Drawing.Imaging.ImageFormat]::Png)"
+                                (string-replace "'" "''" win-dir)
+                                (file-name-nondirectory file-path))))
+          (error "Command powershell.exe failed"))))
+    (add-to-list 'agent-shell-clipboard-image-handlers
+                 '((:command . "powershell.exe")
+                   (:save . ffe-agent-shell-save-wsl-clipboard))))
   
   
   ;; Setup for Anthropic Claude Bedrock
