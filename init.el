@@ -122,7 +122,15 @@
 ;; packages in `use-package'
 ;; https://github.com/quelpa/quelpa-use-package
 (use-package quelpa-use-package
-  :ensure t)
+  :ensure t
+  :init
+  ;; Without this, every `:quelpa' form runs `quelpa' at each start. That
+  ;; fetches from GitHub and rebuilds `package-quickstart' for each package,
+  ;; even when nothing changed. With it, installed packages are skipped and
+  ;; quelpa is not loaded. Missing packages still install on first run.
+  ;; Update them by hand with `M-x quelpa-upgrade' or `M-x quelpa-upgrade-all'.
+  ;; The variable must be set before this package loads, so it is in :init.
+  (setq quelpa-use-package-inhibit-loading-quelpa t))
 
 ;;;; Load custom-vars File
 ;; consider removing as much as possible from the custom file
