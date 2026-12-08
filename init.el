@@ -1012,7 +1012,22 @@ Examples:
           (setq ibuffer-deletion-face 'ibuffer-custom-deletion-face
                 ibuffer-marked-face 'ibuffer-custom-marked-face)
           ;; auto updateable ibuffer
-          (add-hook 'ibuffer-mode-hook #'ibuffer-auto-mode)))
+          (add-hook 'ibuffer-mode-hook #'ibuffer-auto-mode))
+  :config
+  (defun ffe-ibuffer-fit-name-column (&rest _)
+    "Fit the ibuffer name column to the longest buffer name, from 20 to 50 columns."
+    (let* ((names (seq-remove (lambda (name) (string-prefix-p " " name))
+                              (mapcar #'buffer-name (buffer-list))))
+           (width (min 50 (apply #'max 20 (mapcar #'string-width names))))
+           (column `(name ,width ,width :left :elide)))
+      ;; ibuffer recompiles its formats when the list changes, so keep the
+      ;; same list when the width is the same.
+      (unless (member column (car ibuffer-formats))
+        (setq ibuffer-formats
+              (cons (mapcar (lambda (old) (if (eq (car-safe old) 'name) column old))
+                            (car ibuffer-formats))
+                    (cdr ibuffer-formats))))))
+  (advice-add 'ibuffer-update :before #'ffe-ibuffer-fit-name-column))
 
 (defun ffe-swap-buffers-with-window ()
   "Moves current buffer to the given WINDOW."
