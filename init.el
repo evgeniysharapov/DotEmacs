@@ -2384,6 +2384,7 @@ Outside a project with a shell, use the most recent shell."
                 :buffer-name "Claude Bedrock"
                 :shell-prompt "Bedrock> "
                 :shell-prompt-regexp "Bedrock> "
+                :icon-name "bedrock.svg"
                 ;; this relies on authentication process rather than on ACP handshake 
                 :needs-authentication nil 
                 :authenticate-request-maker
