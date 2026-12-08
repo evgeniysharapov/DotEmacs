@@ -30,6 +30,11 @@
 
 (advice-add 'pgtk-own-selection-internal :around #'my-trace-advice)
 
+;; JDKs that the Java language server uses to build projects
+(setq lsp-java-configuration-runtimes
+      `[(:name "JavaSE-17" :path ,(expand-file-name "~/.sdkman/candidates/java/17.0.11-graal"))
+        (:name "JavaSE-21" :path ,(expand-file-name "~/.sdkman/candidates/java/21.0.11-graal"))
+        (:name "JavaSE-25" :path ,(expand-file-name "~/.sdkman/candidates/java/25.0.3-tem") :default t)])
 
 (provide '5CG4170P48)
 ;;; 5CG4170P48 ends here

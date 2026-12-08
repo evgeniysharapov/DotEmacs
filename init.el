@@ -1669,6 +1669,28 @@ Due to a bug http://debbugs.gnu.org/cgi/bugreport.cgi?bug=16759 add it to a c-mo
 (with-eval-after-load 'dap-mode
   (require 'dap-dlv-go))
 
+;;;; Java
+
+;; The server (Eclipse JDT LS) needs Java 21 or later and Maven to install:
+;;   M-x lsp-install-server RET jdtls
+;; JDK paths for `lsp-java-configuration-runtimes' are in the systems/ files.
+(use-package lsp-java
+  :ensure t
+  :hook (java-mode . lsp-deferred)
+  :custom
+  ;; An automatic build overwrites the class files of Maven and IntelliJ in target/
+  (lsp-java-autobuild-enabled nil)
+  (lsp-java-workspace-dir (concat *dotfiles-dir* ".cache/java-workspace/"))
+  (dap-java-test-runner (concat *dotfiles-dir* ".cache/lsp/eclipse.jdt.ls/test-runner/junit-platform-console-standalone.jar"))
+  :config
+  (setq lsp-java-vmargs (append (remove "-Xmx1G" lsp-java-vmargs) '("-Xmx2G")))
+  ;; The server sees Lombok's generated code only when Lombok runs as an agent.
+  ;; Use the newest version that Maven has downloaded.
+  (when-let* ((jars (file-expand-wildcards
+                     "~/.m2/repository/org/projectlombok/lombok/*/lombok-*[0-9].jar"))
+              (newest (car (last (sort jars #'string-version-lessp)))))
+    (add-to-list 'lsp-java-vmargs (concat "-javaagent:" (expand-file-name newest)))))
+
 ;;;; Groovy
 (use-package groovy-mode
   :ensure t)

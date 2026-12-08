@@ -96,6 +96,18 @@ describe it at length. Just some of the highlights.
    * Supported CLI/ACP backends used: =claude-agent-acp= (Claude Code), =agy= (Antigravity),
      =opencode=, =pi-acp= (Pi), and =copilot= CLI (=copilot --acp=).
 
+** Java (=lsp-java=)
+   * The server starts when you open a Java file. For a multi-module project, choose the
+     directory of the parent =pom.xml= as the project root.
+   * To install the server, run =M-x lsp-install-server= and choose =jdtls=. This needs Java 21
+     or later and Maven.
+   * Maven ignores =https_proxy=. Behind a proxy, set =MAVEN_OPTS= before the install: set
+     =-Dhttps.proxyHost= and =-Dhttps.proxyPort=. If the proxy has its own certificate, also set
+     =-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts= (Ubuntu).
+   * Set the JDK paths in =systems/= with =lsp-java-configuration-runtimes=.
+   * Automatic builds are off, because they overwrite the class files of Maven and IntelliJ in
+     =target/=. Errors show only in open files.
+
 ** Debugging (=dap-mode=)
    * =C-z . d= starts a debug session (=dap-debug=).
    * =C-z . b= toggles a breakpoint at point.
