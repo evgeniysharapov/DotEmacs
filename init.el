@@ -81,6 +81,11 @@
   (let ((byte-compile-warnings nil))
     (apply fn args)))
 
+;; `package-install' records the package in `package-selected-packages', which
+;; makes Customize rewrite and reformat all of custom.el. `use-package :ensure'
+;; already tracks what to install, so skip that write.
+(advice-add 'package--save-selected-packages :override #'ignore)
+
 ;; package-user-dir and package-enable-at-startup set in early-init.el
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/"))
 (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/"))
