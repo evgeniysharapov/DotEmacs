@@ -1355,9 +1355,13 @@ Avoids a hard error at startup before `copilot-install-server' has run."
 (use-package lsp-ui
   :ensure t
   :commands lsp-ui-mode
+  :hook (lsp-mode . lsp-ui-mode)
   :custom 
   (lsp-ui-doc-position 'at-point)
   (lsp-ui-doc-enable t)
+  ;; Show docs only on demand (`lsp-ui-doc-glance')
+  (lsp-ui-doc-show-with-cursor nil)
+  (lsp-ui-doc-show-with-mouse nil)
   :after lsp-mode)
 
 (use-package lsp-treemacs
@@ -1698,6 +1702,32 @@ Due to a bug http://debbugs.gnu.org/cgi/bugreport.cgi?bug=16759 add it to a c-mo
                      "~/.m2/repository/org/projectlombok/lombok/*/lombok-*[0-9].jar"))
               (newest (car (last (sort jars #'string-version-lessp)))))
     (add-to-list 'lsp-java-vmargs (concat "-javaagent:" (expand-file-name newest)))))
+
+;; IntelliJ-like navigation. The prefix is C-c j.
+(use-package lsp-ivy
+  :ensure t
+  :commands lsp-ivy-workspace-symbol)
+
+(use-package ivy-xref
+  :ensure t
+  :after ivy
+  :custom (xref-show-xrefs-function #'ivy-xref-show-xrefs))
+
+(with-eval-after-load 'lsp-java
+  (defvar ffe-java-nav-map
+    (let ((map (make-sparse-keymap)))
+      (define-key map (kbd "n") #'lsp-ivy-workspace-symbol)
+      (define-key map (kbd "u") #'xref-find-references)
+      (define-key map (kbd "U") #'lsp-treemacs-references)
+      (define-key map (kbd "d") #'lsp-ui-doc-glance)
+      (define-key map (kbd "h") #'lsp-treemacs-type-hierarchy)
+      (define-key map (kbd "H") #'lsp-treemacs-call-hierarchy)
+      (define-key map (kbd "s") #'lsp-treemacs-symbols)
+      (define-key map (kbd "i") #'lsp-find-implementation)
+      (define-key map (kbd "o") #'lsp-java-organize-imports)
+      map)
+    "Java navigation commands under C-c j.")
+  (define-key java-mode-map (kbd "C-c j") ffe-java-nav-map))
 
 ;;;; Groovy
 (use-package groovy-mode
