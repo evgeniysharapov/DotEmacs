@@ -2313,6 +2313,8 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
   ;; restore the whole conversation
   (setopt agent-shell-session-restore-verbosity 'full)
   (setopt agent-shell-session-strategy 'prompt)
+  ;; Wrap at the window width, not at `fill-column'
+  (add-hook 'agent-shell-mode-hook (lambda () (visual-fill-column-mode -1)))
   ;; Paste images from the Windows clipboard with `C-y'
   (when *is-wsl*
     (defun ffe-agent-shell-save-wsl-clipboard (file-path)
