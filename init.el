@@ -2192,7 +2192,7 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
 ;;;; Org-mode related bindings global and local 
   :bind (:map ctl-z-map
               ;; global shortcuts 
-              ("a" . org-agenda)
+              ("A" . org-agenda)
               ("l" . org-store-link)
               ("b" . org-switchb)
               ("c" . org-capture)
@@ -2272,6 +2272,83 @@ If ARG is 16, i.e. C-u C-u is pressed, just drop image file alongside the org fi
   :commands (docker-containers)
   :init (progn
 	  (use-package json-rpc :ensure t)))
+
+;;; AI Agents
+(use-package shell-maker
+  :quelpa (shell-maker :fetcher github
+                       :repo "xenodium/shell-maker"
+                       :files ("*.el"))
+  :defer t)
+
+(use-package acp
+  :quelpa (acp :fetcher github
+               :repo "xenodium/acp.el"
+               :files ("*.el"))
+  :defer t)
+
+(use-package agent-shell
+  :quelpa (agent-shell :fetcher github
+                       :repo "xenodium/agent-shell"
+                       :files ("*.el"))
+  :commands (agent-shell
+             agent-shell-new-shell
+             agent-shell-toggle
+             agent-shell-send-dwim
+             agent-shell-send-region
+             agent-shell-send-current-file
+             agent-shell-send-file
+             agent-shell-prompt-compose)
+  :bind (:map ctl-z-map
+              :prefix-map ffe-agent-shell-map
+              :prefix "a"
+              ("a" . agent-shell)
+              ("n" . agent-shell-new-shell)
+              ("t" . agent-shell-toggle)
+              ("d" . agent-shell-send-dwim)
+              ("r" . agent-shell-send-region)
+              ("f" . agent-shell-send-current-file)
+              ("F" . agent-shell-send-file)
+              ("c" . agent-shell-prompt-compose))
+  :config
+  ;; restore the whole conversation
+  (setopt agent-shell-session-restore-verbosity 'full)
+  (setopt agent-shell-session-strategy 'prompt)
+  
+  
+  ;; Setup for Anthropic Claude Bedrock
+  (setq agent-shell-anthropic-authentication
+        (agent-shell-anthropic-make-authentication :login t))
+  (setq agent-shell-anthropic-claude-environment
+        (agent-shell-make-environment-variables :inherit-env t))
+  (setq agent-shell-opencode-environment
+        (agent-shell-make-environment-variables :inherit-env t)) 
+  (add-to-list 'agent-shell-agent-configs
+               (agent-shell-make-agent-config
+                :identifier 'claude-bedrock
+                :mode-line-name "Claude Bedrock"
+                :buffer-name "Claude Bedrock"
+                :shell-prompt "Bedrock> "
+                :shell-prompt-regexp "Bedrock> "
+                ;; this relies on authentication process rather than on ACP handshake 
+                :needs-authentication nil 
+                :authenticate-request-maker
+                (lambda ()
+                  ;; Bedrock authenticates via AWS SDK credentials, not Anthropic's login flow
+                  (agent-shell-anthropic-make-authentication :none t))
+                :client-maker
+                (lambda (buffer)
+                  (let ((agent-shell-anthropic-claude-environment
+                         (agent-shell-make-environment-variables
+                          "CLAUDE_CODE_USE_BEDROCK" "1"
+                          "AWS_REGION" "us-east-1"
+                          ;; This is  AWS profile name with authentication process (see also `:needs-authentication' above)
+                          "AWS_PROFILE" "bedrock-dev06" 
+                          ;; Optional: pin Bedrock inference profile model IDs if needed
+                          ;; "ANTHROPIC_MODEL" "us.anthropic.claude-sonnet-4-6"
+                          :inherit-env t)))
+                    (agent-shell-anthropic-make-claude-client :buffer buffer)))))
+  
+  )
 
 ;;; Loading System Specific Files
 ;; Problem with Mac is that it sometime does or does not add ".local" to the system name as returned by

@@ -79,6 +79,19 @@ describe it at length. Just some of the highlights.
      =M-x copilot-install-server= (checked on buffer startup to avoid errors
      before that step has been run).
 
+** Agent Shell (=agent-shell=)
+   * Fetched from GitHub HEAD via =quelpa= (along with =shell-maker= and =acp=).
+   * =C-z a a= starts or switches to the project's agent shell (=C-u= starts a new one).
+   * =C-z a n= prompts for an agent and starts a new shell session.
+   * =C-z a t= toggles the agent shell window.
+   * =C-z a d= sends context at point/region/error/file (=agent-shell-send-dwim=).
+   * =C-z a r= sends the active region.
+   * =C-z a f= sends the current file; =C-z a F= prompts for a file to send.
+   * =C-z a c= opens a dedicated buffer to compose a prompt.
+   * =org-agenda= moved from =C-z a= to =C-z A=.
+   * Supported CLI/ACP backends used: =claude-agent-acp= (Claude Code), =agy= (Antigravity),
+     =opencode=, =pi-acp= (Pi), and =copilot= CLI (=copilot --acp=).
+
 ** Debugging (=dap-mode=)
    * =C-z . d= starts a debug session (=dap-debug=).
    * =C-z . b= toggles a breakpoint at point.
